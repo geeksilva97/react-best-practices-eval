@@ -1,0 +1,1 @@
+The product list page has a bug: when you type in the quantity input field inside a product card, the input loses focus after every keystroke. Something is causing the cards to remount on every render. Debug and fix this issue.

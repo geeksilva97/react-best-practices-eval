@@ -1,0 +1,1 @@
+The order API route handler saves the order to the database and then sends a confirmation email. Users are complaining that order submission is slow. The email sending takes 1-2 seconds. Make the API response faster without removing the email notification functionality.

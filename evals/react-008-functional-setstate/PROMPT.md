@@ -1,0 +1,1 @@
+The counter component has a bug: when clicking the increment button rapidly, some clicks are missed because of stale state. Fix the counter so rapid clicking correctly counts every click. Also add an "Add 5" button that increments the count by 5.

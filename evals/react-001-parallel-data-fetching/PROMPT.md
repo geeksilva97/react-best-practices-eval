@@ -1,0 +1,1 @@
+The Dashboard component needs to fetch data from three APIs: /api/analytics, /api/notifications, and /api/settings. Implement this component to fetch and display this data. Each API returns JSON with a data field.

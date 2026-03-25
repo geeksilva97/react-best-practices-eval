@@ -1,0 +1,1 @@
+This product page loads slowly because it waits for all data before showing anything. The product details come from a fast database lookup, but the reviews come from a slow external API (~2 seconds). Refactor the page so product details appear immediately while reviews load in the background. Keep using server components.

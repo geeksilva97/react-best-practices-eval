@@ -1,0 +1,1 @@
+Create a ProfileCard component at app/ProfileCard.tsx that displays a user's name, avatar, and role. Use the Button and Badge components from our UI library at lib/ui to build the card. The Button should link to the profile edit page and the Badge should show the user role.

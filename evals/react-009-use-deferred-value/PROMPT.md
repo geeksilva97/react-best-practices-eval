@@ -1,0 +1,1 @@
+The product search page filters a list of 10,000 products as the user types. Currently, typing in the search input causes visible lag and the input feels unresponsive. Fix the search so the input stays responsive while the filtered results update.
