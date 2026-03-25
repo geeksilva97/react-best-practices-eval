@@ -169,6 +169,22 @@ This reveals a hierarchy of trust in how Claude Code delivers context to the mod
 
 This is why projects like [superpowers](https://github.com/obra/superpowers) use aggressive `<EXTREMELY_IMPORTANT>` tags in their hook content — they're fighting against the model's tendency to downrank `<system-reminder>` content. It works most of the time (6-7/10) but can't match the reliability of AGENTS.md (10/10).
 
+### Verified: interactive mode delivers hooks the same way as --print mode
+
+We tested whether interactive mode (no `--print`) treats hook content differently. It does not. Running Claude Code interactively and asking how the hook content was delivered:
+
+> *"The SessionStart hook content was delivered inside `<system-reminder>` XML tags at the very beginning of the **user/human turn**, not as part of the main system prompt."*
+
+> *"All of these `<system-reminder>` tags appear as part of the human message, prepended before your actual question. They are **not** part of the core system prompt where my behavioral instructions, tool definitions, and memory system guidelines live — those are in a separate system prompt layer that precedes the conversation."*
+
+This means `--print` vs interactive mode is **not** the differentiating factor. Hook `additionalContext` is always delivered as `<system-reminder>` in the user message, while AGENTS.md/CLAUDE.md content goes into the core system prompt. The trust gap exists in both modes.
+
+Superpowers likely works in practice because:
+1. Interactive sessions involve multiple turns where the model accumulates behavioral expectations
+2. The `using-superpowers` skill uses extremely aggressive language (`<EXTREMELY_IMPORTANT>`, all-caps, repeated emphasis)
+3. Users reinforce the pattern by asking tasks that naturally invoke skills
+4. In multi-turn conversations, the model builds a "persona" that includes following the hook instructions — unlike single-shot `--print` mode where it makes one cold decision
+
 ## Conclusion
 
 The Vercel blog's comparison of "skills vs AGENTS.md" was not testing Claude Code's actual skill system due to the `.skills/` vs `.claude/skills/` path issue. When corrected:
