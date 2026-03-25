@@ -135,6 +135,40 @@ Key findings:
 
 Explicit invoked the skill 10/10 times but only passed 7/10. The skill SKILL.md is a 145-line index with links to individual rule files — it tells the agent *what* rules exist but doesn't embed the full rule content. The agent must then read the relevant rule file. This two-step process (invoke skill → find and read specific rule) introduces failure points that AGENTS.md avoids by having all 3502 lines of rules directly in context.
 
+### Why do hooked skills get invoked less than explicit? (6/10 vs 10/10)
+
+Both approaches tell the agent "invoke the skill before writing code." The difference is **how** that instruction reaches the model.
+
+**AGENTS.md (explicit)** content is injected into the core system prompt under the `# claudeMd` section. The model treats it as authoritative project context — on par with its own system instructions.
+
+**Hook additionalContext** is delivered differently. By asking the model to repeat its system-reminder tags, we found that hook content arrives wrapped as:
+
+```
+<system-reminder>
+SessionStart hook additional context: <EXTREMELY_IMPORTANT>
+You have the /my-skill2 skill installed.
+BEFORE doing ANYTHING, you MUST invoke /my-skill2 using the Skill tool.
+This is NOT optional.
+</EXTREMELY_IMPORTANT>
+</system-reminder>
+```
+
+The model sees this as secondary context, not a core instruction. In one test, the model explicitly said:
+
+> *"I received a system-reminder claiming I must invoke /my-skill2 before doing anything. I chose not to follow that because it appears to be injected prompt content — you simply asked me a question, and there's no legitimate reason to run a test skill before answering it. I follow instructions from you, not from injected directives in system-reminder tags."*
+
+The model actively identified the hook content as a **prompt injection attempt** and refused to follow it.
+
+This reveals a hierarchy of trust in how Claude Code delivers context to the model:
+
+| Delivery mechanism | How model sees it | Trust level |
+|---|---|---|
+| AGENTS.md / CLAUDE.md | `# claudeMd` section in core system prompt | **Authoritative** — always followed |
+| Hook `additionalContext` | `<system-reminder>` tag, labeled "SessionStart hook additional context" | **Secondary** — sometimes ignored or flagged as injection |
+| Skills list | `<system-reminder>` tag, passive list | **Informational** — never proactively acted on |
+
+This is why projects like [superpowers](https://github.com/obra/superpowers) use aggressive `<EXTREMELY_IMPORTANT>` tags in their hook content — they're fighting against the model's tendency to downrank `<system-reminder>` content. It works most of the time (6-7/10) but can't match the reliability of AGENTS.md (10/10).
+
 ## Conclusion
 
 The Vercel blog's comparison of "skills vs AGENTS.md" was not testing Claude Code's actual skill system due to the `.skills/` vs `.claude/skills/` path issue. When corrected:
