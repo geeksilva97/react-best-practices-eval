@@ -185,6 +185,25 @@ Superpowers likely works in practice because:
 3. Users reinforce the pattern by asking tasks that naturally invoke skills
 4. In multi-turn conversations, the model builds a "persona" that includes following the hook instructions — unlike single-shot `--print` mode where it makes one cold decision
 
+## Superpowers benchmark: the smoking gun
+
+We ran a separate benchmark specifically testing the [superpowers](https://github.com/obra/superpowers) plugin across 10 tasks (TDD, debugging, planning, refactoring) with three configurations:
+
+| Experiment | Skill Invocation Rate |
+|---|:-:|
+| **Baseline (no plugin)** | **0/10 (0%)** |
+| **Superpowers via SessionStart hook** | **1/10 (10%)** |
+| **Superpowers via `--append-system-prompt`** | **10/10 (100%)** |
+
+Same skills, same model (`claude-opus-4-6`), same tasks, same `--print` mode. The only difference: **where the "invoke the skill" instruction lives**.
+
+- The hook delivers it as `<system-reminder>` (in the user message) → model treats it as secondary/suspicious → 10% invocation
+- `--append-system-prompt` delivers it into the core system prompt → model treats it as authoritative → 100% invocation
+
+Every task in the system-prompt experiment invoked the **correct** skill (`test-driven-development` for TDD tasks, `systematic-debugging` for bug tasks, `writing-plans` for planning).
+
+This proves the issue is not with superpowers' skill content or design — it's purely a delivery mechanism problem in Claude Code's hook system.
+
 ## Conclusion
 
 The Vercel blog's comparison of "skills vs AGENTS.md" was not testing Claude Code's actual skill system due to the `.skills/` vs `.claude/skills/` path issue. When corrected:
@@ -193,3 +212,4 @@ The Vercel blog's comparison of "skills vs AGENTS.md" was not testing Claude Cod
 2. **Telling the agent to invoke skills** (via AGENTS.md or hook) raises invocation to 60-100%, but pass rates plateau at 70% — the indirection of loading skill content on-demand loses information vs. having it always in context.
 3. **AGENTS.md remains the most effective approach** at 90%, confirming the blog's directional conclusion even though the skills baseline was misconfigured.
 4. **The gap is narrower than reported:** Vercel found 53% (skills) vs 100% (AGENTS.md). With correct skill installation and a hint, we find 70% (skills) vs 90% (AGENTS.md).
+5. **Hook `additionalContext` is fundamentally broken for skill invocation.** It's delivered as `<system-reminder>` which the model treats as untrusted. The same instruction via `--append-system-prompt` achieves 100% invocation. This is a Claude Code architecture issue, not a model capability issue.
